@@ -6,7 +6,7 @@
 
 The public entry point lives in `Sources/UniversalGlass/UniversalGlassContainers.swift`. At runtime it checks availability:
 
-- iOS 26 / macOS 15 / tvOS 18 / watchOS 11 call directly into SwiftUI’s `GlassEffectContainer` unless you override the rendering mode with `.material`.
+- OS 26 directly uses SwiftUI’s `GlassEffectContainer` unless you override the rendering mode with `.material`.
 - Older systems, or calls that force the material path, render through `UniversalGlassEffectContainerFallback`.
 
 Everything below describes that fallback pipeline.

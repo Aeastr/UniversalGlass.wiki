@@ -29,6 +29,16 @@ That ensures new platform features (interactive tinting, motion response, etc.) 
 
 `UniversalGlassFallbackBackground` paints the chosen `Material` and a `shadow(.drop)` to add depth.
 
+### Built-in configurations
+
+`UniversalGlass` exposes convenience cases that mirror Apple’s material tiers for OS 26:
+
+- ``UniversalGlass/ultraThin`` uses clear liquid glass over `.ultraThinMaterial`.
+- ``UniversalGlass/thin`` tints clear glass slightly toward the platform background.
+- ``UniversalGlass/regular`` maps to `Glass.regular`.
+- ``UniversalGlass/thick`` applies a deeper background tint alongside `.thickMaterial`.
+- ``UniversalGlass/ultraThick`` pushes the tint further to emulate Apple’s heavier plates.
+
 ## Grouping and unions
 Two environment-driven helpers coordinate multiple views:
 

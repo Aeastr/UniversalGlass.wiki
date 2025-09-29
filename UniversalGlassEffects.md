@@ -48,6 +48,11 @@ Two environment-driven helpers coordinate multiple views:
 On OS 26+ these simply forward to SwiftUI. On earlier systems they stash metadata in `glassEffectParticipantContext`. The fallback container consumes this context to merge participants, creating a single slab of glass that “melts” neighbouring elements together.
 
 ## Transitions
-``View.universalGlassEffectTransition(_:)`` mirrors SwiftUI’s transitions. It maps `.materialize` and `.matchedGeometry` to `.transition(.blur)` on older systems; `.identity` is a no-op. Once the deployment target hits OS 26, the helper forwards directly to the platform transition APIs.
+``View.universalGlassEffectTransition(_:)`` mirrors SwiftUI’s transitions. It maps `.materialize` and `.matchedGeometry` to `.transition(.fallbackBlur)` on older systems; `.identity` is a no-op. Once the deployment target hits OS 26, the helper forwards directly to the platform transition APIs.
+
+When you need custom timing, reach for ``AnyTransition.blur(intensity:scale:)`` and apply
+your animation on the parent view (`.animation(.spring(...), value: state)`). The
+``AnyTransition/fallbackBlur`` helper exposes the same asymmetric animation UniversalGlass
+uses internally so you can opt into it directly when needed.
 
 Together these pieces let you write one set of modifiers that embrace Apple’s new liquid glass look without breaking older build targets.

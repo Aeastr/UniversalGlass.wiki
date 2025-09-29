@@ -51,7 +51,7 @@ Because child views skip their own background drawing, the overlay becomes the o
 
 `UniversalGlassEffectTransition` rewrites transition requests:
 
-- `.materialize` and `.matchedGeometry` fall back to `.transition(.blur)` to keep insert/remove animations soft, unless the OS ships the native API.
+- `.materialize` and `.matchedGeometry` fall back to `.transition(.fallbackBlur)` to keep insert/remove animations soft, unless the OS ships the native API.
 - `.identity` becomes a no-op.
 
 Grouping ensures that matched geometry transitions operate on the combined glass slab rather than individual participants, so resizing or reordering keeps the illusion of one piece of glass.

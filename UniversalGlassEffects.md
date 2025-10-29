@@ -31,13 +31,61 @@ That ensures new platform features (interactive tinting, motion response, etc.) 
 
 ### Built-in configurations
 
-`UniversalGlass` exposes convenience cases that mirror Apple’s material tiers for OS 26:
+`UniversalGlassConfiguration` exposes convenience cases that mirror Apple's material tiers for OS 26:
 
-- ``UniversalGlass/ultraThin`` uses clear liquid glass over `.ultraThinMaterial`.
-- ``UniversalGlass/thin`` tints clear glass slightly toward the platform background.
-- ``UniversalGlass/regular`` maps to `Glass.regular`.
-- ``UniversalGlass/thick`` applies a deeper background tint alongside `.thickMaterial`.
-- ``UniversalGlass/ultraThick`` pushes the tint further to emulate Apple’s heavier plates.
+- ``UniversalGlassConfiguration/identity`` - No effect
+- ``UniversalGlassConfiguration/ultraThin`` uses clear liquid glass over `.ultraThinMaterial`.
+- ``UniversalGlassConfiguration/thin`` tints clear glass slightly toward the platform background.
+- ``UniversalGlassConfiguration/regular`` maps to `Glass.regular`.
+- ``UniversalGlassConfiguration/thick`` applies a deeper background tint alongside `.thickMaterial`.
+- ``UniversalGlassConfiguration/ultraThick`` pushes the tint further to emulate Apple's heavier plates.
+- ``UniversalGlassConfiguration/clear`` - Clear glass with ultra thin material fallback
+
+### Customizing configurations (1.0+)
+
+All configurations support chainable modifiers:
+
+#### Tinting
+```swift
+.universalGlassEffect(.regular.tint(.cyan))
+```
+
+#### Interactivity
+```swift
+.universalGlassEffect(.regular.interactive())
+```
+
+#### Custom fallback (1.0+)
+Override the material and tint used on older OS versions:
+```swift
+// Custom fallback material
+.universalGlassEffect(.regular.fallback(material: .thin))
+
+// Custom fallback tint
+.universalGlassEffect(.thick.fallback(material: .regular, tint: .blue.opacity(0.2)))
+
+// Remove fallback tint
+.universalGlassEffect(.thick.fallback(tint: nil))
+```
+
+#### Custom shadows (1.0+)
+Control shadow rendering in fallback mode:
+```swift
+// Custom shadow
+.universalGlassEffect(
+    .regular.shadow(UniversalGlassShadow(color: .red, radius: 12))
+)
+
+// No shadow
+.universalGlassEffect(.regular.shadow(.none))
+
+// Default shadow (automatically applied)
+.universalGlassEffect(.regular.shadow(.default))
+```
+
+**Shadow presets:**
+- `.default` - Subtle black blur (8pt radius, 0.04 opacity)
+- `.none` - No shadow
 
 ## Grouping and unions
 Two environment-driven helpers coordinate multiple views:
@@ -48,11 +96,76 @@ Two environment-driven helpers coordinate multiple views:
 On OS 26+ these simply forward to SwiftUI. On earlier systems they stash metadata in `glassEffectParticipantContext`. The fallback container consumes this context to merge participants, creating a single slab of glass that “melts” neighbouring elements together.
 
 ## Transitions
-``View.universalGlassEffectTransition(_:)`` mirrors SwiftUI’s transitions. It maps `.materialize` and `.matchedGeometry` to `.transition(.fallbackBlur)` on older systems; `.identity` is a no-op. Once the deployment target hits OS 26, the helper forwards directly to the platform transition APIs.
+``View.universalGlassEffectTransition(_:)`` mirrors SwiftUI's transitions. It maps `.materialize` and `.matchedGeometry` to `.transition(.fallbackBlur)` on older systems; `.identity` is a no-op. Once the deployment target hits OS 26, the helper forwards directly to the platform transition APIs.
 
-When you need custom timing, reach for ``AnyTransition.blur(intensity:scale:)`` and apply
+When you need custom timing, reach for ``AnyTransition.universalGlassMaterialBlur(intensity:scale:)`` and apply
 your animation on the parent view (`.animation(.spring(...), value: state)`). The
-``AnyTransition/fallbackBlur`` helper exposes the same asymmetric animation UniversalGlass
+``AnyTransition/universalGlassMaterialFallbackBlur`` helper exposes the same asymmetric animation UniversalGlass
 uses internally so you can opt into it directly when needed.
 
-Together these pieces let you write one set of modifiers that embrace Apple’s new liquid glass look without breaking older build targets.
+### Custom transitions per effect (1.0+)
+
+Override the default transition for specific glass effects:
+
+```swift
+VStack {
+    Text("Slide Transition")
+        .universalGlassEffect()
+        .universalGlassTransition(.slide)
+
+    Text("Scale Transition")
+        .universalGlassEffect()
+        .universalGlassTransition(.scale)
+
+    // Use built-in glass transitions
+    Text("Blur Without Scale")
+        .universalGlassEffect()
+        .universalGlassTransition(.universalGlassMaterialBlurWithoutScale)
+}
+```
+
+## Environment modifiers (1.0+)
+
+### Global rendering mode override
+
+Force all glass effects in a view hierarchy to use a specific rendering mode:
+
+```swift
+// Force all effects to use material fallback (great for testing!)
+MyApp()
+    .universalGlassRenderingMode(.material)
+
+// Force all effects to use glass (when available)
+MyApp()
+    .universalGlassRenderingMode(.glass)
+
+// Automatic (default behavior)
+MyApp()
+    .universalGlassRenderingMode(.automatic)
+```
+
+This is particularly useful for:
+- Testing fallback behavior without changing OS version
+- Debugging layout issues with material vs glass
+- Creating preview variants
+- A/B testing different rendering approaches
+
+## Chaining example
+
+All configuration methods are fully chainable:
+
+```swift
+Text("Fully Customized")
+    .universalGlassEffect(
+        .ultraThick
+            .fallback(material: .thin, tint: .cyan.opacity(0.3))
+            .shadow(UniversalGlassShadow(color: .blue, radius: 16))
+            .tint(.purple)
+            .interactive()
+    )
+    .universalGlassTransition(.opacity)
+```
+
+---
+
+Together these pieces let you write one set of modifiers that embrace Apple's new liquid glass look without breaking older build targets.
